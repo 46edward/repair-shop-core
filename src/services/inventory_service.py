@@ -36,3 +36,6 @@ class InventoryService:
 
     def get_low_stock_alerts(self, threshold: int = 2) -> list[PartModel]:
         return self.part_repo.list_low_stock(threshold=threshold)
+
+    def list_parts(self) -> list[PartModel]:
+        return self.part_repo.list_all()

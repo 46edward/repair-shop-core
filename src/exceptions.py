@@ -34,3 +34,8 @@ class PartNotFoundError(EntityNotFoundError):
     """Part not found by ID"""
 
     pass
+
+class InvalidStatusTransitionError(RepairShopError):
+    """Status is invalid for order"""
+
+    pass

@@ -1,6 +1,6 @@
 import pytest
 
-from src.exceptions import OrderNotFoundError, OutOfStockError
+from src.exceptions import InvalidStatusTransitionError, OrderNotFoundError, OutOfStockError
 from src.models import DeviceStatus
 from src.services import InventoryService, OrderService
 
@@ -71,3 +71,42 @@ def test_complete_nonexistent_order_raises_error(db_session):
     orders = OrderService(db_session)
     with pytest.raises(OrderNotFoundError):
         orders.complete_order(order_id=123)
+
+def test_mark_order_ready_and_filter_by_status(db_session):
+    orders = OrderService(db_session)
+
+    order = orders.create_order(
+        client_name="Maxim Artemis",
+        client_phone="+37529123123123",
+        device_type="ноутбук",
+        brand="HP",
+        problem_description="не включается",
+        initial_labor_cost=60.0,
+    )
+
+    ready_order = orders.mark_order_ready(order.id)
+    assert ready_order.device.status == DeviceStatus.READY
+
+    ready_list = orders.list_orders(status=DeviceStatus.READY)
+    assert len(ready_list) == 1
+    assert ready_list[0].id == order.id
+
+
+def test_invalid_status_transitions_on_completed_order(db_session):
+    orders = OrderService(db_session)
+    order = orders.create_order(
+        client_name="Max Artemis",
+        client_phone="+37529123123123",
+        device_type="планшет",
+        brand="Apple",
+        problem_description="замена стекла",
+        initial_labor_cost=90.0,
+    )
+
+    orders.complete_order(order.id)
+
+    with pytest.raises(InvalidStatusTransitionError):
+        orders.complete_order(order.id)
+
+    with pytest.raises(InvalidStatusTransitionError):
+        orders.mark_order_ready(order.id)

@@ -20,3 +20,7 @@ class PartRepository:
     def list_low_stock(self, threshold: int = 2) -> list[PartModel]:
         stmt = select(PartModel).where(PartModel.stock_quantity <= threshold)
         return list(self.session.scalars(stmt).all())
+
+    def list_all(self) -> list[PartModel]:
+        stmt = select(PartModel).order_by(PartModel.id)
+        return list(self.session.scalars(stmt).all())

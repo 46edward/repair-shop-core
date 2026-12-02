@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from src.exceptions import OrderNotFoundError, PartNotFoundError
+from src.exceptions import InvalidStatusTransitionError, OrderNotFoundError, PartNotFoundError
 from src.models import ClientModel, DeviceModel, DeviceStatus, OrderPartModel, RepairOrderModel
 from src.repositories import ClientRepository, OrderRepository, PartRepository
 
@@ -72,17 +72,28 @@ class OrderService:
         self.session.commit()
         return order
 
+    def get_order(self, order_id: int) -> RepairOrderModel:
+        order = self.order_repo.get_by_id(order_id)
+        if not order:
+            raise OrderNotFoundError(f"Заказ {order_id} не найден.")
+        return order
+
     def complete_order(
         self, order_id: int, final_labor_cost: float | None = None
     ) -> RepairOrderModel:
-        order = self.order_repo.get_by_id(order_id)
+        order = self.get_order(order_id)
         if not order:
             raise OrderNotFoundError(f"Заказ {order_id} не найден")
 
+        if order.device.status == DeviceStatus.COMPLETED:
+            raise InvalidStatusTransitionError(
+                    f"Перевод статуса невозможен. Заказ {order_id} уже завершен."
+                )
+        
+        order.device.update_status(DeviceStatus.COMPLETED)
+
         if final_labor_cost is not None:
             order.labor_cost = final_labor_cost
-
-        order.device.update_status(DeviceStatus.COMPLETED)
 
         completed_count = sum(
             1 for o in order.client.orders if o.device.status == DeviceStatus.COMPLETED
@@ -97,7 +108,24 @@ class OrderService:
         return order
 
     def get_order_summary(self, order_id: int) -> str:
-        order = self.order_repo.get_by_id(order_id)
+        order = self.get_order(order_id)
         if not order:
             raise OrderNotFoundError(f"Заказ {order_id} не найден")
         return str(order.get_order_info())
+
+    def list_orders(self, status: DeviceStatus | None = None) -> list[RepairOrderModel]:
+        if status is not None:
+            return self.order_repo.list_by_status(status)
+        return self.order_repo.list_all()
+
+    def mark_order_ready(self, order_id: int) -> RepairOrderModel:
+        """Change status to ready"""
+        order = self.get_order(order_id)
+        if order.device.status == DeviceStatus.COMPLETED:
+            raise InvalidStatusTransitionError(
+                    f"Перевод невозможен. Заказ {order_id} уже завершен."
+                )
+        
+        order.device.update_status(DeviceStatus.READY)
+        self.session.commit()
+        return order
