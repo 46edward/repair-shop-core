@@ -25,16 +25,16 @@ def sample_client():
 @pytest.fixture
 def sample_device():
     return DeviceModel(
-        device_type="смартфон",
+        device_type="smartphone",
         brand="Xiaomi",
-        problem_description="разбит экран",
+        problem_description="screen is broken",
         status=DeviceStatus.ACCEPTED,
     )
 
 
 @pytest.fixture
 def sample_part():
-    return PartModel(sku="AB040312", name="Дисплей Xiaomi 12", price=100.0, stock_quantity=5)
+    return PartModel(sku="AB040312", name="Display Xiaomi 12", price=100.0, stock_quantity=5)
 
 
 @pytest.fixture

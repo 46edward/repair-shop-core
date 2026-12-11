@@ -9,9 +9,9 @@ from src.models import (
 
 
 def test_full_order_with_parts_persistance(db_session):
-    client = ClientModel(full_name="Max", phone="+48080090080", discount_percent=0.0)
-    laptop = DeviceModel(device_type="ноутбук", brand="Apple", problem_description="замена АКБ")
-    battery = PartModel(sku="BAT0908412", name="Аккумулятор", price=150.0, stock_quantity=3)
+    client = ClientModel(full_name="Max", phone="+1080090080", discount_percent=0.0)
+    laptop = DeviceModel(device_type="laptop", brand="Apple", problem_description="battery replacement")
+    battery = PartModel(sku="BAT0908412", name="Battery", price=150.0, stock_quantity=3)
 
     battery.deduct_stock(1)
     order = RepairOrderModel(client=client, device=laptop, _labor_cost=50.0)

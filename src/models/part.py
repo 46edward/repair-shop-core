@@ -11,24 +11,24 @@ class PartModel(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     sku: Mapped[str] = mapped_column(
         String(50), unique=True, index=True
-    )  # номер артикула запчасти уникальный
+    )  # the parts article number is unique
     name: Mapped[str] = mapped_column(String(100))
     price: Mapped[float] = mapped_column(Float)
     stock_quantity: Mapped[int] = mapped_column(Integer, default=0)
 
     def deduct_stock(self, quantity) -> None:
-        """Списывает делати со склада и проверяет остаток"""
+        """Deducts parts from inventory and checks the remaining balance"""
         if quantity <= 0:
-            raise ValueError("Количество деталей для списания должно быть больше нуля.")
+            raise ValueError("The number of parts to be writen off must be greater then zero.")
         if self.stock_quantity < quantity:
             raise OutOfStockError(
-                f"Недостаточно {self.name} (арт. {self.sku}): "
-                f"запрошено {quantity}, на складе {self.stock_quantity}"
+                f"Not enough {self.name} (art. {self.sku}): "
+                f"Requested {quantity}, in stock {self.stock_quantity}"
             )
         self.stock_quantity -= quantity
 
     def restock(self, quantity):
-        """Пополняет склад новыми делалями"""
+        """Replanish the stock with new parts"""
         if quantity <= 0:
-            raise ValueError("Количество делатей для пополнения должно быть больше нуля.")
+            raise ValueError("The number of items to be added must be greater than zero")
         self.stock_quantity += quantity

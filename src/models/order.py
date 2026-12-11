@@ -47,7 +47,7 @@ class RepairOrderModel(Base):
     @labor_cost.setter
     def labor_cost(self, new_labor_cost: float) -> None:
         if new_labor_cost < 0:
-            raise InvalidCostError("Стоимость работ не может быть отрицательной")
+            raise InvalidCostError("The cost of work cannot be negative")
         self._labor_cost = new_labor_cost
 
     def calculate_total_cost(self) -> float:

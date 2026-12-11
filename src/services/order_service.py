@@ -44,11 +44,11 @@ class OrderService:
     ) -> RepairOrderModel:
         order = self.order_repo.get_by_id(order_id)
         if not order:
-            raise OrderNotFoundError(f"Заказ {order_id} не найден")
+            raise OrderNotFoundError(f"Order {order_id} not found")
 
         part = self.part_repo.get_by_sku(part_sku)
         if not part:
-            raise PartNotFoundError(f"Запчасть {part_sku} не найдена на складе")
+            raise PartNotFoundError(f"Part {part_sku} not found in stock")
 
         part.deduct_stock(quantity)
 
@@ -75,7 +75,7 @@ class OrderService:
     def get_order(self, order_id: int) -> RepairOrderModel:
         order = self.order_repo.get_by_id(order_id)
         if not order:
-            raise OrderNotFoundError(f"Заказ {order_id} не найден.")
+            raise OrderNotFoundError(f"Order {order_id} not found.")
         return order
 
     def complete_order(
@@ -83,11 +83,11 @@ class OrderService:
     ) -> RepairOrderModel:
         order = self.get_order(order_id)
         if not order:
-            raise OrderNotFoundError(f"Заказ {order_id} не найден")
+            raise OrderNotFoundError(f"Order {order_id} not found")
 
         if order.device.status == DeviceStatus.COMPLETED:
             raise InvalidStatusTransitionError(
-                    f"Перевод статуса невозможен. Заказ {order_id} уже завершен."
+                    f"Status change not possible. Order {order_id} already completed."
                 )
         
         order.device.update_status(DeviceStatus.COMPLETED)
@@ -110,7 +110,7 @@ class OrderService:
     def get_order_summary(self, order_id: int) -> str:
         order = self.get_order(order_id)
         if not order:
-            raise OrderNotFoundError(f"Заказ {order_id} не найден")
+            raise OrderNotFoundError(f"Order {order_id} not found")
         return str(order.get_order_info())
 
     def list_orders(self, status: DeviceStatus | None = None) -> list[RepairOrderModel]:
@@ -123,7 +123,7 @@ class OrderService:
         order = self.get_order(order_id)
         if order.device.status == DeviceStatus.COMPLETED:
             raise InvalidStatusTransitionError(
-                    f"Перевод невозможен. Заказ {order_id} уже завершен."
+                    f"Status change not possible. Order {order_id} already completed."
                 )
         
         order.device.update_status(DeviceStatus.READY)

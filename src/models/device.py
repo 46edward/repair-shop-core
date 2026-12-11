@@ -12,10 +12,10 @@ if TYPE_CHECKING:
 
 
 class DeviceStatus(Enum):
-    ACCEPTED = "Принят"
-    IN_PROGRESS = "В процессе"
-    READY = "Готов"
-    COMPLETED = "Завершен"
+    ACCEPTED = "Accepted"
+    IN_PROGRESS = "In progress"
+    READY = "Ready"
+    COMPLETED = "Completed"
 
 
 class DeviceModel(Base):
@@ -34,8 +34,8 @@ class DeviceModel(Base):
     def __str__(self):
         return (
             f"[{self.device_type}] - "
-            f"Проблема: {self.problem_description} "
-            f"(Статус: {self.status.value})."
+            f"Problem: {self.problem_description} "
+            f"(Status: {self.status.value})."
         )
 
     def update_status(self, new_status: DeviceStatus):

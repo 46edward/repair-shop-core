@@ -10,15 +10,15 @@ def test_full_repair_lifecycle_and_loyalty_discount(db_session):
     orders = OrderService(db_session)
 
     inventory.register_or_restock_part(
-        sku="BAT-IP13", name="Аккумулятор iPhone 13", price=80.0, quantity=5
+        sku="BAT-IP13", name="Battery iPhone 13", price=80.0, quantity=5
     )
 
     order1 = orders.create_order(
-        client_name="Иван Петров",
-        client_phone="+3751112233",
-        device_type="смартфон",
+        client_name="Alisha",
+        client_phone="+11231231234",
+        device_type="smartphone",
         brand="Apple",
-        problem_description="быстро разряжается",
+        problem_description="drains quickly",
         initial_labor_cost=40.0,
     )
 
@@ -30,11 +30,11 @@ def test_full_repair_lifecycle_and_loyalty_discount(db_session):
     assert inventory.get_part_by_sku("BAT-IP13").stock_quantity == 4
 
     order2 = orders.create_order(
-        client_name="Иван Петров",
-        client_phone="+3751112233",
-        device_type="ноутбук",
+        client_name="Jason",
+        client_phone="+1341414887",
+        device_type="laptop",
         brand="Lenovo",
-        problem_description="чистка от пыли",
+        problem_description="dust removal",
         initial_labor_cost=100.0,
     )
     orders.complete_order(order_id=order2.id)
@@ -49,15 +49,15 @@ def test_add_part_out_of_stock_does_not_corrupt_order(db_session):
     orders = OrderService(db_session)
 
     inventory.register_or_restock_part(
-        sku="SCR-SAM-S23", name="Экран Samsung S23", price=200.0, quantity=1
+        sku="SCR-SAM-S23", name="Display Samsung S23", price=200.0, quantity=1
     )
 
     order = orders.create_order(
-        client_name="Мария",
-        client_phone="+375556677",
-        device_type="смартфон",
+        client_name="Mary",
+        client_phone="+14131247891",
+        device_type="smartphone",
         brand="Samsung",
-        problem_description="трещина",
+        problem_description="crack",
     )
 
     with pytest.raises(OutOfStockError):
@@ -76,11 +76,11 @@ def test_mark_order_ready_and_filter_by_status(db_session):
     orders = OrderService(db_session)
 
     order = orders.create_order(
-        client_name="Maxim Artemis",
-        client_phone="+37529123123123",
-        device_type="ноутбук",
+        client_name="Max",
+        client_phone="+15208324",
+        device_type="laptop",
         brand="HP",
-        problem_description="не включается",
+        problem_description="wont turn on",
         initial_labor_cost=60.0,
     )
 
@@ -97,9 +97,9 @@ def test_invalid_status_transitions_on_completed_order(db_session):
     order = orders.create_order(
         client_name="Max Artemis",
         client_phone="+37529123123123",
-        device_type="планшет",
+        device_type="tablet",
         brand="Apple",
-        problem_description="замена стекла",
+        problem_description="screen replacement",
         initial_labor_cost=90.0,
     )
 

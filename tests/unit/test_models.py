@@ -10,7 +10,7 @@ def test_device_update_status(sample_device):
 
 
 def test_order_labor_cost_negative_raises_error(sample_order):
-    with pytest.raises(InvalidCostError, match="Стоимость работ не может быть отрицательной"):
+    with pytest.raises(InvalidCostError, match="The cost of the work cannot be negative"):
         sample_order.labor_cost = -10.0
 
 
@@ -27,7 +27,7 @@ def test_part_deduct_stock_out_of_stock_raises_error(sample_part):
 def test_order_calculate_total_cost_with_parts_and_discount(sample_order, sample_part):
     OrderPartModel(order=sample_order, part=sample_part, quantity=1, unit_price=sample_part.price)
 
-    # Работа: 100.0, Запчасть: 1 шт * 100.0 = 100.0 -> Подытог: 200.0
-    # Скидка клиента: 10% -> Итого: 180.0
+    # Labor: 100.0, Part: 1 pc * 100.0 = 100.0 -> Subtotal: 200.0
+    # Customer discount: 10% -> Total: 180.0
 
     assert sample_order.calculate_total_cost() == 180.0

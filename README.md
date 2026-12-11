@@ -1,54 +1,54 @@
 # Repair Shop Core
 
-Чистое ядро системы управления сервисным центром на Python 3.13 и SQLAlchemy 2.0. Оно независимо без привязки к слою UI для того чтобы к нему можно было подключать любые внешние клиенты Телеграм-бота, web интнерфейс или desktop интерфейсы. 
+A clean core for a repair shop system in Python 3.13 and SQLAlchemy 2.0. It does not depend on any UI, so you can connect different clients to it: a Telegram bot, a web interface, or a desktop app.
 
-## Архитектура моего проекта
+## Project architecture
 
-Проект разделён на:
+The project is split into parts:
 
-* `src/models/`
-* `src/repositories/` — слой доступа к БД
-* `src/services/`
-* `src/exceptions.py`
-* `src/database.py`
-* `alembic/` — миграции схемы базы данных.
-* `tests/` — unit и интеграционные тесты на pytest
+* `src/models/` - database models
+* `src/repositories/` — database access layer
+* `src/services/` - business logic and services
+* `src/exceptions.py` - custom errors
+* `src/database.py` - database setup and session
+* `alembic/` — database migrations
+* `tests/` — unit and integration tests with pytest
 
-## Основные сущности проекта
-```ClientModel``` - клиенты. Поиск и регистрация по номеру телефона. Накопительная программа лояльности (Повышение скидки до 5% после двух завершенных заказов и до 10% после 5 завершенных заказов). 
+## Main entities
+```ClientModel``` - clients. Finds or creates a client by phone number. Has a loyalty discount: 5% after 2 finished orders and 10% after 5 finished orders.
 
-```DeviceModel``` - девайсы. Цикл ремонта из DeviceStatus: ACCEPTED -> IN_PROGRES -> READY -> COMPLETED с проверкой от не последовательной смены статуса.
+```DeviceModel``` - devices. Repair flow with DeviceStatus: ACCEPTED -> IN_PROGRES -> READY -> COMPLETED
 
-```PartModel``` - склад запчастей. Запчасти имеюь уникальный номер артикула sku. Контролируются остатки запчастей.
+```PartModel``` - spare parts stock. Each part has a unique sku. The system tracks how many parts are left.
 
-```RepairOrderModel```, ```OrderPartModel``` - заказы. Добавление устройства в заказы. Списание запчастей со склада. Рассчет итоговой стоимости работ с учетом скидки клиента.
+```RepairOrderModel```, ```OrderPartModel``` - orders. Links a device to an order, takes parts from stock, and calculates the final price with the client discount.
 
-## Подключение интерфейса к ядру
+## Connecting UI to the core
 
-```create_order(client_name, client_phone, device_type, brand, problem_description)``` - поиск существующего или регистриаця нового клиента и создание/привязка нового заказа
+```create_order(client_name, client_phone, device_type, brand, problem_description)``` - finds an existing client or creates a new one, and creates a new order.
 
-```add_part_to_order(order_id, part_sku, quantity)``` - списание запчастей со склада для заказа и перевод статуса заказа в IN_PROGRESS
+```add_part_to_order(order_id, part_sku, quantity)``` - takes parts from stock for the order and sets the status to IN_PROGRESS
 
-```mark_order_ready(order_id)``` - перевод заказа в статус READY (готов к выдаче).
+```mark_order_ready(order_id)``` - sets the order status to READY (ready for pickup).
 
-```get_order(order_id)``` ```list_orders()``` ```get_order_summary(order_id)``` - получение данных по заказам.
+```get_order(order_id)``` ```list_orders()``` ```get_order_summary(order_id)``` - gets order data.
 
-```register_or_restock_part(sku, name, price, quantity)``` - регистрация новой запчасти или пополнение остатков существующей
+```register_or_restock_part(sku, name, price, quantity)``` - adds new part or adds more to existing part.
 
-```get_part_by_sku(sku)``` ```get_low_stock_alerts()``` ```list_parts``` - получение данных по запчастям.
+```get_part_by_sku(sku)``` ```get_low_stock_alerts()``` ```list_parts``` - get more data on spare parts.
 
 
-## Стек моего проекта
+## Stack
 
-* **Язык:** Python v3.13
-* **ORM и миграции:** SQLAlchemy 2.0, Alembic
-* **Тестирование:** pytest
-* **Контроль качества кода:** ruff, mypy
+* **Language:** Python v3.13
+* **ORM and migrations:** SQLAlchemy 2.0, Alembic
+* **Testing:** pytest
+* **Code checks:** ruff, mypy
 * **CI:** GitHub Actions
 
-## Локальная установка и запуск проекта
+## Local Setup and Run
 
-1. Установка зависимостей
+1. Install dependencies
 
 ```
 python3 -m venv venv
@@ -56,14 +56,14 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-2. Конфигурация
+2. Configuration and migrations
 
 ```
 cp .env.example .env
 python -m alembic upgrade head
 ```
 
-3. Тест и проверка
+3. Tests
 
 ```
 python -m pytest -v

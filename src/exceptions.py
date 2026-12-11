@@ -9,7 +9,7 @@ class InvalidCostError(RepairShopError, ValueError):
 
 
 class OutOfStockError(RepairShopError):
-    """Ощибка при попытке списать больше запчастей чем есть на складе"""
+    """Error when attempt to deduct more parts than are available in stock"""
 
     pass
 

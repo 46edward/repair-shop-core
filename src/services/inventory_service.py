@@ -31,7 +31,7 @@ class InventoryService:
     def get_part_by_sku(self, sku: str) -> PartModel:
         part = self.part_repo.get_by_sku(sku)
         if not part:
-            raise PartNotFoundError(f"Запчасть с антикулом {sku} не найдена на складе")
+            raise PartNotFoundError(f"Part with SKU: {sku} not found in stock")
         return part
 
     def get_low_stock_alerts(self, threshold: int = 2) -> list[PartModel]:
